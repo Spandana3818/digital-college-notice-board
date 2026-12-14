@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital College Notice Board</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+    <a href="/logout">Logout</a>
+</head>
+<body>
+
+    <header>
+        <h1>Digital College Notice Board</h1>
+        <p>Welcome to our College</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Latest Notices</h2>
+        <div class="dashboard">
+            <input
+    type="text"
+    id="searchInput"
+    placeholder="Search notices..."
+    onkeyup="searchNotices()"
+>
+
+    <div class="card">
+        <h3>Total Notices</h3>
+        <h2>{{ notices|length }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Examinations</h3>
+        <h2>{{ notices|selectattr(3, 'equalto', 'Examinations')|list|length }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Events</h3>
+        <h2>{{ notices|selectattr(3, 'equalto', 'Events')|list|length }}</h2>
+    </div>
+
+</div>
+
+        <form action="/add" method="POST">
+            <input type="text" name="title"
+            placeholder="Notice Title" required>
+
+            <textarea name="description"
+            placeholder="Notice Description" required></textarea>
+
+            <select name="category">
+                <option>General</option>
+                <option>Events</option>
+                <option>Examinations</option>
+                <option>Placements</option>
+            </select>
+
+            <button type="submit">Add Notice</button>
+        </form>
+
+        {% for notice in notices %}
+        <div class="notice">
+            <h3>{{ notice[1] }}</h3>
+            <p>{{ notice[2] }}</p>
+            <small>{{ notice[3] }} | {{ notice[4] }}</small>
+
+            <form action="/delete/{{ notice[0] }}"
+            method="POST">
+                <button type="submit">Delete</button>
+            </form>
+        </div>
+        {% endfor %}
+
+    </div>
+    <script>
+function searchNotices() {
+    let input = document.getElementById("searchInput");
+    let filter = input.value.toLowerCase();
+
+    let notices = document.getElementsByClassName("notice");
+
+    for (let i = 0; i < notices.length; i++) {
+        let text = notices[i].innerText.toLowerCase();
+
+        if (text.includes(filter)) {
+            notices[i].style.display = "";
+        } else {
+            notices[i].style.display = "none";
+        }
+    }
+}
+</script>
+
+</body>
+</html>
